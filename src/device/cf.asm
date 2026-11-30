@@ -1,5 +1,4 @@
 INCLUDE "device/cf_h.asm"
-
 INCLUDE "dev/disk_h.asm"
 
 SECTION KERNEL_DRIVER_CF
@@ -32,8 +31,7 @@ cf_waitForReady_Loop1:
 	jr z, cf_waitForReady_IsBusy
 	bit STATUS_BUSY_BIT, a
 	jr nz, cf_waitForReady_IsBusy
-	; Device is ready, return the error bit in A
-	and 1 << STATUS_ERR_BIT
+	and 1 << STATUS_ERR_BIT	; Device is ready, return the error bit in A
 	ld (ix + DISK_ERR), a
 	or a
 	pop bc
@@ -102,8 +100,7 @@ cf_Init_Ready_2:
 	out (CF_REG_FEATURE), a
 	ld a, COMMAND_SET_FEATURES
 	out (CF_REG_COMMAND), a
-	; Wait for the CF to be ready again
-	call cf_waitForReady
+	call cf_waitForReady	; Wait for the CF to be ready again
 	; If A is not zero, 8-bit mode is not supported
 	;jr nz, cf_Init_NotFound
 	xor a
@@ -137,33 +134,26 @@ cf_Read:
 	out (CF_REG_LBA_24), a
 	ld a, (ix + DISK_BLOCKS)
 	out (CF_REG_SEC_CNT), a
-	ld b, a
-	; Number of sectors
-	; Issue a read sector command
-	ld a, COMMAND_READ_SECTORS
+	ld b, a	; Number of sectors
+	ld a, COMMAND_READ_SECTORS	; Issue a read sector command
 	out (CF_REG_COMMAND), a
-	; Wait for the disk to be ready
-	call cf_waitForReady
+	call cf_waitForReady	; Wait for the disk to be ready
 	or a
 	jp nz, cf_Read_ErrOccurred
-	; We can start reading the data. We have to read 512 bytes, even though we don't
-	; need them all.
-	ld c, CF_REG_DATA
-	ld l, (ix + DISK_BUFF_ADDR + 0)
+	ld c, CF_REG_DATA	; We can start reading the data. We have to read 512 bytes, even though we don't
+	ld l, (ix + DISK_BUFF_ADDR + 0)	; need them all.
 	ld h, (ix + DISK_BUFF_ADDR + 1)
-	; 256 bytes to read
 cf_Read_NextSector:
 	push bc
 	ld b, 0
-	inir
-	inir
+	inir	; 256 bytes to read
+	inir	; 256 bytes to read
 	pop bc
 	djnz cf_Read_NextSector
 	xor a
 	jr cf_ReadWrite_ErrOccurred
 cf_Read_ErrOccurred:
-	; Get the error register
-	in a, (CF_REG_ERROR)
+	in a, (CF_REG_ERROR)	; Get the error register
 cf_ReadWrite_ErrOccurred:
 	pop hl
 	pop de
@@ -200,15 +190,12 @@ cf_Write:
 	out (CF_REG_SEC_CNT), a
 	ld b, a
 	out (CF_REG_SEC_CNT), a
-	; Issue a WRITE sector command
-	ld a, COMMAND_WRITE_SECTORS
+	ld a, COMMAND_WRITE_SECTORS	; Issue a WRITE sector command
 	out (CF_REG_COMMAND), a
-	; Wait for the disk to be ready
-	call cf_waitForReady
+	call cf_waitForReady	; Wait for the disk to be ready
 	or a
 	jp nz, cf_Write_ErrOccurred
-	; We can fill the CompactFlash sector buffer
-	ld c, CF_REG_DATA
+	ld c, CF_REG_DATA	; We can fill the CompactFlash sector buffer
 	ld l, (ix + DISK_BUFF_ADDR + 0)
 	ld h, (ix + DISK_BUFF_ADDR + 1)
 	push bc
@@ -224,10 +211,8 @@ cf_Write_NextSector:
 	xor a
 	jr cf_ReadWrite_ErrOccurred
 cf_Write_ErrOccurred:
-	; Get the error register
-	in a, (CF_REG_ERROR)
+	in a, (CF_REG_ERROR)	; Get the error register
 	jr cf_ReadWrite_ErrOccurred
-
 
 cf_IoCtl:
 	ret

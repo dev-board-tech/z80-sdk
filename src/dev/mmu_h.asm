@@ -21,13 +21,13 @@ DEFC ROM_PHYSICAL_ADDR_START = 0
 DEFC RAM_PHYSICAL_ADDR_START = MMU_ROM_SIZE
 
 MACRO MMU_INIT _
-	ld a, MMU_ROM_ADDR ; Map address 0 of the ROM to page 0 in MMU
+	ld a, (MMU_ROM_ADDR) + 0 ; Map address 0 of the ROM to page 0 in MMU
 	out (IO_MMU_BANK_0), a
-	ld a, MMU_RAM_ADDR >> 14 ; Map address 0 of the RAM to page 1 in MMU
+	ld a, (MMU_RAM_ADDR >> 14) + 2 ; Map address 16384 of the RAM to page 1 in MMU
 	out (IO_MMU_BANK_1), a
-	ld a, MMU_RAM_ADDR >> 14
+	ld a, (MMU_RAM_ADDR >> 14) + 0
 	out (IO_MMU_BANK_2), a ; DUMMY
-	ld a, MMU_RAM_ADDR >> 14
+	ld a, (MMU_RAM_ADDR >> 14) + 1
 	out (IO_MMU_BANK_3), a ; DUMMY
 ENDM
 

@@ -75,7 +75,7 @@ SIO_SET_CLK_DIV_STOP_PARITY:
 	ld a,SIO_REG4 ;write into WR0: select WR4
 	out (c), a
 	xor a
-	or SIO_DEG4_STOP_MODE_1_STOP_BIT_m
+	or SIO_REG4_STOP_MODE_1_STOP_BIT_m
 	or d; Set clock divider
 	; ld a,44h ;44h write into WR4: clkx16,1 stop bit, no parity
 	out (c), a
@@ -87,10 +87,10 @@ SIO_CHAR_LEN_TX_EN_RTS:
 	ld a, h; Set TX char size
 	and 0b01100000
 	or b
-	or SIO_DEG5_TX_ENABLE_bm | SIO_DEG5_RTS_bm
+	or SIO_REG5_TX_ENABLE_bm | SIO_REG5_RTS_bm
 	; ld a,0E8h ;DTR active, TX 8bit, BREAK off, TX on, RTS inactive
 	out (c), a
-SIO_INTERRUPT::
+SIO_INTERRUPT:
 	ld a,SIO_REG1 ;write into WR0: select WR1
 	out (c), a
 	ld a,00000000b ;no interrupt in CH A, special RX condition affects vect
@@ -104,7 +104,7 @@ SIO_RX_EN:
 	ld a, e; Set RX char size
 	and 0b11000000
 	or b
-	ld b, SIO_DEG3_RX_ENABLE_bm ; 0C1h ;RX 8bit, auto enable off, RX on
+	ld b, SIO_REG3_RX_ENABLE_bm ; 0C1h ;RX 8bit, auto enable off, RX on
 	or b
 	out (c), a
 	;Channel A RX active
@@ -139,7 +139,7 @@ sio_ClrRts_Skip:
 	push bc
 	sla a
 	and 0x02
-	or SIO_DEG5_TX_CHAR_LEN_8BIT_m | SIO_DEG5_TX_ENABLE_bm
+	or SIO_REG5_TX_CHAR_LEN_8BIT_m | SIO_REG5_TX_ENABLE_bm
 	ld b, a
 	ld a,SIO_REG5 ;write into WR0: select WR5
 	out (c), a
