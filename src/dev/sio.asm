@@ -4,6 +4,20 @@ BOARD_IO_SIO_SEMAPHORE:
 DEFS 1
 SECTION KERNEL_IO_SIO
 
+sio_rts_off:
+	LD A, SIO_REG5 ;write into WR0: select WR5
+	OUT (c), A
+	LD A, SIO_REG5_TX_CHAR_LEN_8BIT_m | SIO_REG5_TX_ENABLE_bm; | SIO_REG5_RTS_bm DTR active, TX 8bit, BREAK off, TX on, RTS active
+	OUT (c), A
+	ret
+
+sio_rts_on:
+	LD A, SIO_REG5 ;write into WR0: select WR5
+	OUT (c), A
+	LD A, SIO_REG5_TX_CHAR_LEN_8BIT_m | SIO_REG5_TX_ENABLE_bm | SIO_REG5_RTS_bm ;DTR active, TX 8bit, BREAK off, TX on, RTS active
+	OUT (c), A
+	ret
+
 ;-----------------------------------------------------------------------
 ; Functions:
 ; sio_version
@@ -185,10 +199,12 @@ sio_ReadCBlocking:
 	;call sio_GetAddr
 RX_EMP_BLOCK:
 	; check for TX buffer empty
+	call sio_rts_on
 	xor a ;clear a, write into WR0: select RR0
 	out (c),a
 	in a,(c) ;read RRx
 	bit 0,a
+	call sio_rts_off
 	jp z,RX_EMP_BLOCK
 	dec c
 	in a, (c)
@@ -214,9 +230,11 @@ sio_ReadCNonBlocking:
 	call sio_SetRts
 RX_EMP_NONBLOCK:
 	; check for TX buffer empty
+	call sio_rts_on
 	xor a ;clear a, write into WR0: select RR0
 	out (c),a
 	in a,(c) ;read RRx
+	call sio_rts_off
 	bit 0,a
 	jp z,sioRxNChar
 	pop af
